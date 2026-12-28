@@ -1,0 +1,60 @@
+@model FactureIndexViewModel
+@{
+    ViewData["Title"] = "Factures";
+}
+
+@if (TempData["Erreur"] is string erreur)
+{
+    <div class="alert alert-danger">@erreur</div>
+}
+
+<h1 class="h3 mb-3">Départs à facturer</h1>
+@if (Model.Sejours.Count == 0)
+{
+    <p class="text-muted">Aucun séjour à facturer.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Client</th><th>Objet</th><th>Arrivée</th><th>Départ</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var s in Model.Sejours)
+                {
+                    <tr>
+                        <td>@s.Client</td>
+                        <td>@s.Objet</td>
+                        <td>@s.DateDebut.ToString("d")</td>
+                        <td>@s.DateFin.ToString("d")</td>
+                        <td class="text-end">
+                            <form asp-action="Generer" method="post">
+                                <input type="hidden" name="reservationId" value="@s.ReservationId" />
+                                <button type="submit" class="btn btn-primary btn-sm">Facturer</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h4 mt-4 mb-3">Factures</h2>
+<div class="table-responsive">
+    <table class="table">
+        <thead><tr><th>N°</th><th>Date</th><th>Client</th><th class="text-end">Total</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var f in Model.Factures)
+            {
+                <tr>
+                    <td>@f.Id</td>
+                    <td>@f.Date.ToString("d")</td>
+                    <td>@f.Client</td>
+                    <td class="text-end">@f.Total.ToString("N2") DH</td>
+                    <td><span class="badge @(f.Statut == Hotel.Domain.Enums.StatutFacture.Payee ? "text-bg-success" : "text-bg-warning")">@f.Statut</span></td>
+                    <td class="text-end"><a asp-action="Details" asp-route-id="@f.Id">Voir</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

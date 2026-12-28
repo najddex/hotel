@@ -1,0 +1,72 @@
+@model TableauDeBordViewModel
+@{
+    ViewData["Title"] = "Tableau de bord";
+    var maximum = Model.SeptJours.Max(r => r.Montant);
+}
+
+<h1 class="h3 mb-3">Tableau de bord <small class="text-muted fs-6">@DateTime.Today.ToString("D")</small></h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted">Taux d'occupation</div>
+            <div class="display-6">@Model.TauxOccupation %</div>
+            <div class="small text-muted">@Model.ChambresOccupees sur @Model.TotalChambres chambres</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted">Revenus du jour</div>
+            <div class="display-6">@Model.RevenusJour.ToString("N2") DH</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100"><div class="card-body">
+            <div class="text-muted">Revenus du mois</div>
+            <div class="display-6">@Model.RevenusMois.ToString("N2") DH</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="mb-4">
+    @foreach (var etat in Model.Etats)
+    {
+        <span class="badge text-bg-light border me-2 fs-6">@etat.Key : @etat.Value</span>
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    @foreach (var (titre, mouvements) in new[] { ("Arrivées du jour", Model.Arrivees), ("Départs du jour", Model.Departs) })
+    {
+        <div class="col-lg-6">
+            <h2 class="h5">@titre (@mouvements.Count)</h2>
+            @if (mouvements.Count == 0)
+            {
+                <p class="text-muted">Aucun.</p>
+            }
+            else
+            {
+                <table class="table table-sm">
+                    <thead><tr><th>Client</th><th>Espace</th><th>Statut</th></tr></thead>
+                    <tbody>
+                        @foreach (var m in mouvements)
+                        {
+                            <tr><td>@m.Client</td><td>@m.Espace</td><td>@m.Statut</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+</div>
+
+<h2 class="h5">Revenus des 7 derniers jours</h2>
+@foreach (var revenu in Model.SeptJours)
+{
+    var largeur = maximum == 0 ? 0 : (int)(revenu.Montant * 100 / maximum);
+    <div class="d-flex align-items-center mb-1">
+        <div class="text-muted small" style="width: 5rem">@revenu.Jour.ToString("dd/MM")</div>
+        <div class="progress flex-grow-1"><div class="progress-bar" style="width: @(largeur)%"></div></div>
+        <div class="small text-end" style="width: 8rem">@revenu.Montant.ToString("N2") DH</div>
+    </div>
+}

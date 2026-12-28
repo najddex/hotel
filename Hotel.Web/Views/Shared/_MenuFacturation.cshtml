@@ -1,0 +1,5 @@
+@if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Receptionniste))
+{
+    <li class="nav-item"><a class="nav-link" asp-controller="TableauDeBord" asp-action="Index">Tableau de bord</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="Facture" asp-action="Index">Factures</a></li>
+}

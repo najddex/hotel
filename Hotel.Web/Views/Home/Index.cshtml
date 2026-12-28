@@ -1,0 +1,49 @@
+@model AccueilViewModel
+@{
+    ViewData["Title"] = "Accueil";
+}
+
+<div class="p-5 mb-4 bg-dark text-white rounded-3 text-center">
+    <h1 class="display-5 fw-bold">Bienvenue à l'hôtel</h1>
+    <p class="lead mb-4">Confort, service haut de gamme et réservations simples.</p>
+    @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Receptionniste))
+    {
+        <a class="btn btn-warning btn-lg" asp-controller="TableauDeBord" asp-action="Index">Tableau de bord</a>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <a class="btn btn-warning btn-lg" asp-controller="Account" asp-action="Register">Créer un compte</a>
+    }
+</div>
+
+<h2 class="h4 mb-3">Nos chambres</h2>
+<div class="row g-3 mb-4">
+    @foreach (var chambre in Model.Chambres)
+    {
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h3 class="h5 card-title">@chambre.Type</h3>
+                    <p class="card-text text-muted">Jusqu'à @chambre.CapaciteMax personne(s)</p>
+                    <p class="h4 mb-0">@chambre.PrixMin.ToString("N0") DH <small class="text-muted fs-6">/ nuit, à partir de</small></p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<h2 class="h4 mb-3">Nos services</h2>
+<div class="row g-3">
+    @foreach (var service in Model.Services)
+    {
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <span class="badge text-bg-secondary mb-2">@service.Categorie</span>
+                    <h3 class="h5 card-title">@service.Nom</h3>
+                    <p class="mb-0">@service.Prix.ToString("N0") DH</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
